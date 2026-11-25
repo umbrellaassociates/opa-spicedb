@@ -1,7 +1,7 @@
 package plugins
 
 import (
-	"github.com/open-policy-agent/opa/runtime"
+	"github.com/open-policy-agent/opa/v1/runtime"
 	authzed "github.com/umbrellaassociates/opa-spicedb/plugins/spicedb"
 )
 

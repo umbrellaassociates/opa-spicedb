@@ -172,7 +172,8 @@ spicedb.read_schema()
 
 # Build 🚀
 
-Make sure you have Go 1.24 installed.
+Make sure you have Go 1.26 or newer installed (required by OPA 1.22).
+With an older local Go (>= 1.21), `GOTOOLCHAIN=auto` downloads the toolchain pinned in `go.mod` automatically.
 
 ```
 make build
