@@ -32,6 +32,7 @@ var ReadRelationshipsBuiltinDecl = &rego.Function{
 	Decl: types.NewFunction(
 		types.Args(types.S, types.S, types.A, types.S, types.S),           // resourceType, resourceId, permission, subjectType, subjectId
 		types.NewObject(nil, types.NewDynamicProperty(types.S, types.A))), // Returns a ObjectType
+	Nondeterministic: true,
 }
 
 // Use a custom cache key type to avoid collisions with other builtins caching data!!

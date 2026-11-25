@@ -27,6 +27,7 @@ var lookupSubjectsBuiltinDecl = &rego.Function{
 	Decl: types.NewFunction(
 		types.Args(types.S, types.S, types.S, types.S),                    // resource, permission, subjectType
 		types.NewObject(nil, types.NewDynamicProperty(types.S, types.A))), // Returns a ObjectType
+	Nondeterministic: true,
 }
 
 // Use a custom cache key type to avoid collisions with other builtins caching data!!
@@ -134,7 +135,15 @@ func lookupSubjectsBuiltinImpl(bctx rego.BuiltinContext, terms []*ast.Term) (*as
 
 	// construct result structure
 
-	result := lookupSubjectsResult{true, zedtoken, resourceType, resourceId, permission, subjectType, subjectIds}
+	result := lookupSubjectsResult{
+		Result:             true,
+		Token:              zedtoken,
+		ResourceObjectId:   resourceId,
+		ResourceObjectType: resourceType,
+		Permission:         permission,
+		SubjectType:        subjectType,
+		SubjectIds:         subjectIds,
+	}
 	// Convert the result into an AST Term
 	term, err := ast.InterfaceToValue(result)
 	if err != nil {

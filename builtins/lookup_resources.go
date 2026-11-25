@@ -34,6 +34,7 @@ var lookupResourcesBuiltinDecl = &rego.Function{
 	Decl: types.NewFunction(
 		types.Args(types.S, types.S, types.S, types.S),                    // resource, permission, subjectType
 		types.NewObject(nil, types.NewDynamicProperty(types.S, types.A))), // Returns a ObjectType
+	Nondeterministic: true,
 }
 
 // Use a custom cache key type to avoid collisions with other builtins caching data!!

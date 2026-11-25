@@ -65,11 +65,11 @@ spicedb.lookup_resources("resourceType", "permission", "subjectType", "subjectId
 {
   "lookedUpAt": "<token>",
   "permission": "<permission>",
-  "resourceObjectIds": [
+  "resourceIds": [
     "<resourceId 1>",
     "<resourceId n>"
   ],
-  "resourceObjectType": "<resourceType>",
+  "resourceType": "<resourceType>",
   "result": true,
   "subjectId": "<subjectId>",
   "subjectType": "<subjectType>"
@@ -85,8 +85,8 @@ spicedb.lookup_subjects("<resourceType>", "<resourceId>", "<permission>", "<subj
 {
   "lookedUpAt": "<token>",
   "permission": "<permission>",
-  "resourceObjectId": "<resourceId>",
-  "resourceObjectType": "<resourceType>",
+  "resourceId": "<resourceId>",
+  "resourceType": "<resourceType>",
   "result": true,
   "subjectIds": [
     "<subjectId 1>",
