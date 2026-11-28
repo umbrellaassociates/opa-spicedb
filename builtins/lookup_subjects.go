@@ -111,13 +111,13 @@ func lookupSubjectsBuiltinImpl(bctx rego.BuiltinContext, terms []*ast.Term) (*as
 			break
 		}
 
-		has_permissionship = result.Permissionship == authzedpb.LookupPermissionship_LOOKUP_PERMISSIONSHIP_HAS_PERMISSION
+		has_permissionship = result.GetSubject().GetPermissionship() == authzedpb.LookupPermissionship_LOOKUP_PERMISSIONSHIP_HAS_PERMISSION
 		if !has_permissionship == true { // skip if no permission
 			continue
 		}
 
 		// append resourceId
-		subjectIds = append(subjectIds, result.SubjectObjectId)
+		subjectIds = append(subjectIds, result.GetSubject().GetSubjectObjectId())
 
 		if token == "" { // save token
 			token = result.LookedUpAt.Token

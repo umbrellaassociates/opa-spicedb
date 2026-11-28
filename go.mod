@@ -5,8 +5,8 @@ go 1.26.0
 toolchain go1.26.11
 
 require (
-	github.com/authzed/authzed-go v1.5.0
-	github.com/authzed/grpcutil v0.0.0-20250221190651-1985b19b35b8
+	github.com/authzed/authzed-go v1.11.0
+	github.com/authzed/grpcutil v0.0.0-20260105210157-e237581949c2
 	github.com/open-policy-agent/opa v1.22.4
 	google.golang.org/grpc v1.85.0
 )
