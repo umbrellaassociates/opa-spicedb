@@ -247,6 +247,22 @@ Pull the docker image:
 docker pull umbrellaassociates/opa-spicedb:latest 
 ```
 
+Images are built for `linux/amd64` and `linux/arm64` and carry SBOM and SLSA provenance attestations.
+
+| Tag | Source |
+|-----|--------|
+| `latest`, `X.Y.Z`, `X.Y` | release tag `vX.Y.Z` |
+| `edge` | latest commit on `main` |
+| `sha-<commit>` | specific commit |
+
+Images are signed keylessly with [Sigstore cosign](https://docs.sigstore.dev/). Verify a signature with:
+
+```
+cosign verify docker.io/umbrellaassociates/opa-spicedb:latest \
+  --certificate-identity-regexp '^https://github.com/umbrellaassociates/opa-spicedb/.github/workflows/docker-publish.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
 OPA configuration to connect to SpiceDB:
 
 * plugins.spicedb.endpoint (endpoint address, eg. spicedb:50052)

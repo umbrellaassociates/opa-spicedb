@@ -1,0 +1,7 @@
+# Keep the build context small. Only exclude files that git ignores too:
+# excluding tracked files would mark the embedded VCS info as "modified".
+opa-spicedb
+opa-config.yaml
+.DS_Store
+*~
+_temp

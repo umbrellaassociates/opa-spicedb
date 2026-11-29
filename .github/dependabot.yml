@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # Keeps the SHA-pinned GitHub Actions current (SHA and version comment).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  # Go modules (OPA, authzed-go, gRPC, ...), grouped into one weekly PR.
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      go-modules:
+        patterns: ['*']

@@ -1,0 +1,117 @@
+# Checks that go.mod/go.sum are tidy, then builds the image on every pull
+# request (without pushing) and publishes it to Docker Hub on pushes to main
+# (tag "edge") and on release tags vX.Y.Z (tags X.Y.Z, X.Y and "latest").
+#
+# Required repository settings (Settings → Secrets and variables → Actions):
+#   Variable: DOCKERHUB_USERNAME – Docker Hub user (or org name for an organization access token)
+#   Secret:   DOCKERHUB_TOKEN    – Docker Hub access token with "Read & Write" scope
+#
+# Actions are pinned to commit SHAs; Dependabot (.github/dependabot.yml) keeps them current.
+
+name: docker
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: docker.io/umbrellaassociates/opa-spicedb
+
+jobs:
+  go-mod:
+    name: go.mod/go.sum tidy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # Fails and prints the diff if go.mod or go.sum are not tidy
+      # (e.g. missing go.sum entries after a dependency bump).
+      # Run the same check locally with: go mod tidy -diff
+      - name: go mod tidy -diff
+        run: go mod tidy -diff
+
+  docker:
+    needs: go-mod
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # keyless signing with cosign (GitHub OIDC)
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Docker metadata (tags, labels, annotations)
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=ref,event=pr
+            type=edge,branch=main
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha
+          # latest=auto (default): "latest" only for release tags without pre-release suffix
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # No QEMU needed: the Dockerfile cross-compiles with CGO_ENABLED=0
+      # (FROM --platform=$BUILDPLATFORM ...).
+
+      - name: Login to Docker Hub
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          pull: true
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          annotations: ${{ steps.meta.outputs.annotations }}
+          provenance: mode=max   # SLSA provenance attestation
+          sbom: true             # SBOM attestation (shown on Docker Hub)
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Keyless signature via Sigstore. Verify with:
+      #   cosign verify docker.io/umbrellaassociates/opa-spicedb:<tag> \
+      #     --certificate-identity-regexp '^https://github.com/umbrellaassociates/opa-spicedb/.github/workflows/docker-publish.yml@' \
+      #     --certificate-oidc-issuer https://token.actions.githubusercontent.com
+      - name: Install cosign
+        if: github.event_name != 'pull_request'
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign image
+        if: github.event_name != 'pull_request'
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: cosign sign --yes "${IMAGE}@${DIGEST}"
